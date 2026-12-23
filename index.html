@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>AI Workstation</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:#26344f;--text:#edf2ff;--muted:#9aa9c4;--accent:#8ab4ff;--green:#83d9b0;--amber:#f4c879}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#1b2b4c 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}.brand{font-weight:800;letter-spacing:.08em}.sub{color:var(--muted);font-size:13px}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--green);font-size:12px}
+h1{font-size:clamp(25px,5vw,38px);line-height:1.15;margin:8px 0}.lead{color:var(--muted);max-width:680px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:linear-gradient(160deg,var(--panel),#10182a);border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}.stat{grid-column:span 3}.wide{grid-column:span 8}.side{grid-column:span 4}.full{grid-column:1/-1}.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.value{font-size:25px;font-weight:750;margin-top:5px}.small{font-size:12px;color:var(--muted)}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}h2{font-size:17px;margin:0}.btn{background:var(--accent);color:#0b1020;border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn:focus,input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:2px}
+.task{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{margin-top:5px;accent-color:var(--green)}.task strong{display:block}.task .small{display:block}.tag{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:11px;color:var(--muted);margin-top:5px}
+input,textarea{width:100%;background:#0b1324;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}textarea{min-height:76px;resize:vertical}.formrow{display:flex;gap:8px;margin-top:9px}.formrow input{flex:1}.list{display:grid;gap:8px}.item{padding:10px;border:1px solid var(--line);border-radius:10px;background:#0d1628}.empty{color:var(--muted);font-size:13px;padding:10px 0}.footer{margin:18px 2px 4px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.stat{grid-column:span 6}.wide,.side{grid-column:1/-1}.wrap{padding:15px}.top{align-items:flex-start}.formrow{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="brand">AI WORKSTATION</div><div class="sub">Private project control centre · starter build</div></div>
+    <span class="pill">LOCAL DEMO · v0.1</span>
+  </header>
+  <section style="margin-bottom:20px">
+    <div class="label">Business workspace</div>
+    <h1>Build. Test. Measure.</h1>
+    <p class="lead">A lightweight control centre for research, product development and business experiments. This first version stores your notes and tasks in this browser only.</p>
+  </section>
+
+  <main class="grid">
+    <section class="card stat"><div class="label">Active projects</div><div class="value" id="projectCount">1</div><div class="small">Initial business experiment</div></section>
+    <section class="card stat"><div class="label">Open tasks</div><div class="value" id="openCount">4</div><div class="small">Updated from your checklist</div></section>
+    <section class="card stat"><div class="label">Verified revenue</div><div class="value" id="revenue">₹0</div><div class="small">Only enter money actually received</div></section>
+    <section class="card stat"><div class="label">Recorded costs</div><div class="value" id="costs">₹0</div><div class="small">Starting budget target: ₹0</div></section>
+
+    <section class="card wide">
+      <div class="sectionhead"><h2>Work queue</h2><span class="small">Check off completed tasks</span></div>
+      <div id="tasks"></div>
+      <div class="formrow"><input id="newTask" placeholder="Add a task…"><button class="btn" id="addTask">Add</button></div>
+    </section>
+
+    <section class="card side">
+      <div class="sectionhead"><h2>Approval centre</h2><span class="tag">Human approval required</span></div>
+      <p class="small">Keep consequential actions under your control. Never store passwords, OTPs, card details or recovery codes here.</p>
+      <div class="list" id="approvals"><div class="empty">No approval requests yet.</div></div>
+    </section>
+
+    <section class="card wide">
+      <div class="sectionhead"><h2>Research notebook</h2><button class="btn secondary" id="saveNote">Save note</button></div>
+      <textarea id="note" placeholder="Record a market problem, competitor, source URL, customer insight or experiment…"></textarea>
+      <div id="notes" class="list" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card side">
+      <div class="sectionhead"><h2>Business ledger</h2><span class="small">INR</span></div>
+      <label class="small" for="entryType">Entry type</label>
+      <select id="entryType" style="width:100%;margin:5px 0 9px;background:#0b1324;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px">
+        <option value="revenue">Revenue received</option><option value="cost">Expense paid</option>
+      </select>
+      <label class="small" for="entryAmount">Amount (₹)</label>
+      <input id="entryAmount" inputmode="decimal" type="number" min="0" step="0.01" placeholder="0">
+      <label class="small" for="entryMemo" style="display:block;margin-top:8px">Description</label>
+      <input id="entryMemo" placeholder="What was this for?">
+      <button class="btn" id="addEntry" style="width:100%;margin-top:9px">Record entry</button>
+      <div id="ledger" class="list" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card full">
+      <div class="sectionhead"><h2>Connected services</h2><span class="tag">Not connected yet</span></div>
+      <div class="grid">
+        <div class="card" style="grid-column:span 4;background:#0d1628"><strong>GitHub</strong><p class="small">Source code and version history. Connect only after choosing the repository.</p><a href="https://github.com" target="_blank" rel="noopener" style="color:var(--accent)">Open GitHub ↗</a></div>
+        <div class="card" style="grid-column:span 4;background:#0d1628"><strong>Google</strong><p class="small">Potential storage and document workflow. No account access is configured.</p><a href="https://drive.google.com" target="_blank" rel="noopener" style="color:var(--accent)">Open Drive ↗</a></div>
+        <div class="card" style="grid-column:span 4;background:#0d1628"><strong>AI services</strong><p class="small">Use approved services manually or through their official integrations.</p><a href="https://chatgpt.com" target="_blank" rel="noopener" style="color:var(--accent)">Open ChatGPT ↗</a></div>
+      </div>
+    </section>
+  </main>
+  <p class="footer">Privacy note: this demo uses browser localStorage on this device. It is not cloud-synced, not an autonomous agent, and not connected to payment or marketplace accounts. Export or back up important work separately.</p>
+</div>
+<script>
+const KEY='ai-workstation-v01';
+const defaults={tasks:[
+ {id:1,title:'Define the first customer problem',detail:'Choose a narrow problem with evidence of demand',done:false},
+ {id:2,title:'Research 10 competing solutions',detail:'Record pricing, audience and gaps',done:false},
+ {id:3,title:'Compare 3 product opportunities',detail:'Score demand, build effort and monetization',done:false},
+ {id:4,title:'Select one product to prototype',detail:'Do not spend money before validation',done:false}
+],notes:[],ledger:[],approvals:[]};
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}catch(e){data=structuredClone(defaults)}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const tasks=document.getElementById('tasks');
+ tasks.innerHTML=data.tasks.map(t=>`<label class="task"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}><span><strong style="${t.done?'text-decoration:line-through;opacity:.6':''}">${esc(t.title)}</strong><span class="small">${esc(t.detail||'')}</span></span></label>`).join('')||'<div class="empty">No tasks yet.</div>';
+ document.getElementById('openCount').textContent=data.tasks.filter(t=>!t.done).length;
+ document.getElementById('notes').innerHTML=data.notes.map(n=>`<div class="item"><strong>${esc(n.text)}</strong><div class="small">${esc(n.date)}</div></div>`).join('')||'<div class="empty">No research notes saved.</div>';
+ const rev=data.ledger.filter(x=>x.type==='revenue').reduce((a,x)=>a+x.amount,0);
+ const cost=data.ledger.filter(x=>x.type==='cost').reduce((a,x)=>a+x.amount,0);
+ document.getElementById('revenue').textContent='₹'+rev.toLocaleString('en-IN');
+ document.getElementById('costs').textContent='₹'+cost.toLocaleString('en-IN');
+ document.getElementById('ledger').innerHTML=data.ledger.slice().reverse().map(x=>`<div class="item"><strong>${x.type==='revenue'?'+':'−'}₹${x.amount.toLocaleString('en-IN')}</strong><div class="small">${esc(x.memo)} · ${esc(x.date)}</div></div>`).join('')||'<div class="empty">No entries. Record only real transactions.</div>';
+ document.getElementById('approvals').innerHTML=data.approvals.map(a=>`<div class="item"><strong>${esc(a.title)}</strong><div class="small">${esc(a.status)}</div></div>`).join('')||'<div class="empty">No approval requests yet.</div>';
+}
+document.addEventListener('change',e=>{if(e.target.matches('[data-task]')){const t=data.tasks.find(x=>x.id===Number(e.target.dataset.task));if(t){t.done=e.target.checked;save()}}});
+document.getElementById('addTask').onclick=()=>{const el=document.getElementById('newTask');const v=el.value.trim();if(!v)return;data.tasks.push({id:Date.now(),title:v,detail:'',done:false});el.value='';save()};
+document.getElementById('saveNote').onclick=()=>{const el=document.getElementById('note');const v=el.value.trim();if(!v)return;data.notes.push({text:v,date:new Date().toLocaleString()});el.value='';save()};
+document.getElementById('addEntry').onclick=()=>{const amount=Number(document.getElementById('entryAmount').value);const memo=document.getElementById('entryMemo').value.trim();if(!Number.isFinite(amount)||amount<=0||!memo){alert('Enter a positive amount and a description.');return}data.ledger.push({type:document.getElementById('entryType').value,amount,memo,date:new Date().toLocaleDateString()});document.getElementById('entryAmount').value='';document.getElementById('entryMemo').value='';save()};
+render();
+</script>
+</body></html>
